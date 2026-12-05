@@ -147,7 +147,7 @@ html {
 
   &.app-menu-burger {
     --app-top-offset: #{$site-top-burger-offset};
-    --app-bottom-offset: calc(#{$site-bottom-burger-offset} + env(safe-area-inset-bottom, 0px));
+    --app-bottom-offset: calc(#{$site-bottom-burger-offset} + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
 }
 
@@ -167,7 +167,7 @@ html {
   .developer-info {
     position: fixed;
     right: 0;
-    top: env(safe-area-inset-top, 0px); // Отступ под статус-бар iOS в standalone (в браузере env равен нулю)
+    top: var(--safe-top, env(safe-area-inset-top, 0px)); // Отступ под статус-бар iOS в standalone (в браузере env равен нулю)
     color: var(--app-fg);
     padding: 5px 9px;
     line-height: 1;
@@ -251,7 +251,7 @@ html {
     -webkit-text-size-adjust: none; /* prevent webkit from resizing text to fit */
     -webkit-user-select: none; /* prevent copy paste, to allow, change 'none' to 'text' */
     margin: 0 auto;
-    padding: env(safe-area-inset-top, 0px) 0 0 0;
+    padding: var(--safe-top, env(safe-area-inset-top, 0px)) 0 0 0;
     color: var(--app-fg);
     font-family: 'PT Sans', 'HelveticaNeue-Light', 'HelveticaNeue', Helvetica, Arial, sans-serif;
     background: $site-background;
@@ -270,8 +270,11 @@ html {
       // багом «замерзания» скролла после перезагрузки страницы на iOS, а инерционный
       // скролл на современных iOS и так включён по умолчанию.
       // --app-vh-fix — поправка высоты под CSS zoom на экранах уже 360 px (helpers/viewportMinWidth.js)
-      height: calc(100vh * var(--app-vh-fix, 1));
-      height: calc(100dvh * var(--app-vh-fix, 1));
+      // Высота — ровно видимая часть экрана: от полной высоты отнимаем верхний отступ
+      // body под статус-бар. Иначе #app вылезает за body на его высоту, iOS «подтягивает»
+      // страницу вверх на тот же отступ и он съедается — контент уезжает под часы.
+      height: calc(100vh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)));
+      height: calc(100dvh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)));
       overflow-y: auto;
       width: 100%;
       // Когда pull-refresh отключён (:disabled на компоненте), он больше не
@@ -291,8 +294,8 @@ html {
       }
 
       .wrapper {
-        min-height: calc(100vh * var(--app-vh-fix, 1));
-        min-height: calc(100dvh * var(--app-vh-fix, 1));
+        min-height: calc(100vh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)));
+        min-height: calc(100dvh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)));
         width: 100%;
         max-width: $site-max-width;
         margin: 0 auto;
@@ -325,8 +328,8 @@ html {
       .default-page {
         margin: 0 auto;
         max-width: $site-max-width;
-        min-height: calc(100vh * var(--app-vh-fix, 1) - var(--app-top-offset) - var(--app-bottom-offset) - 30px); // 30px = padding сверху и снизу
-        min-height: calc(100dvh * var(--app-vh-fix, 1) - var(--app-top-offset) - var(--app-bottom-offset) - 30px);
+        min-height: calc(100vh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)) - var(--app-top-offset) - var(--app-bottom-offset) - 30px); // 30px = padding сверху и снизу
+        min-height: calc(100dvh * var(--app-vh-fix, 1) - var(--safe-top, env(safe-area-inset-top, 0px)) - var(--app-top-offset) - var(--app-bottom-offset) - 30px);
 
         &-center {
           min-height: unset !important;

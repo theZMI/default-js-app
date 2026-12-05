@@ -39,7 +39,7 @@ export default {
   left: 0;
   right: 0;
   // Индикатор не должен прятаться под статус-баром iOS в standalone-режиме
-  top: env(safe-area-inset-top, 0px);
+  top: var(--safe-top, env(safe-area-inset-top, 0px));
   min-width: 28px;
   min-height: 28px;
   width: fit-content;

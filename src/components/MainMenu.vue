@@ -125,7 +125,7 @@ export default {
 // Кнопка «☰» (APP.MENU_STYLE = 'burger') — стеклянный круг в левом верхнем углу, как в magic-ball
 .menu-burger {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 8px);
   left: 10px;
   z-index: 1000; // ниже открытого меню (offcanvas — 1045)
   width: 52px;
@@ -138,7 +138,6 @@ export default {
   border-radius: 50%;
   background: $site-glass-bg;
   backdrop-filter: $site-glass-blur;
-  -webkit-backdrop-filter: $site-glass-blur;
   font-size: 34px;
   line-height: 1;
   color: var(--app-fg);

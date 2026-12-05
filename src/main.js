@@ -5,6 +5,7 @@ import store from './store'
 import directives from '@/directives'
 import components from '@/components/UI'
 import { setupViewportMinWidth } from '@/helpers/viewportMinWidth'
+import { setupSafeArea } from '@/helpers/safeArea'
 import { initSettings } from '@/libraries/settings'
 import i18n from '@/i18n'
 import { FEATURES } from '@/config/features'
@@ -27,6 +28,10 @@ initSettings()
 // Отступы под меню (App.vue): без нижнего меню — место под кнопку «☰» сверху
 document.documentElement.classList.toggle('app-menu-burger', APP.MENU_STYLE === 'burger')
 setupViewportMinWidth()
+// Отступы безопасной зоны iOS (часы сверху, полоска «домой» снизу) — тоже до
+// монтирования и с пересчётом после поворота: в standalone-PWA WebKit сам их
+// не обновляет, и контент уезжает под статус-бар (см. helpers/safeArea.js)
+setupSafeArea({ scroller: '#app' })
 
 const app = createApp(App)
 

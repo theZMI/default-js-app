@@ -276,7 +276,6 @@ export default {
   border: $site-glass-border;
   color: var(--app-fg);
   backdrop-filter: $site-glass-blur;
-  -webkit-backdrop-filter: $site-glass-blur;
 
   &:hover,
   &:focus-visible,
