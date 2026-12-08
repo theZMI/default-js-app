@@ -2,6 +2,7 @@
 // заготовки, — здесь (имя, поведение оболочки), в src/config/features.js (какие
 // возможности устройства включены) и в src/router/menu.js (пункты меню).
 import Env from '@/env';
+import {detectLang} from '@/i18n/languages';
 
 export const APP = {
     // Имя для системных мест (уведомление фонового режима). В интерфейсе — app.name / app.description
@@ -70,7 +71,7 @@ export const APP = {
         textScale: 'normal',  // normal | large | xlarge
         sound: true,          // звук (приложение читает settings.sound)
         haptics: true,        // вибро-отклик на нажатия (native/vibration.js)
-        lang: 'ru',           // код языка из LANGUAGES (src/i18n): ru, en, de, fr, es, it, pt, nl, pl, tr, uk
+        lang: detectLang(),           // код языка из LANGUAGES (src/i18n): ru, en, de, fr, es, it, pt, nl, pl, tr, uk
     },
 
     // Какие блоки показывать на странице «Настройки» (единый вид во всех приложениях)

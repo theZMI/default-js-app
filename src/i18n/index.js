@@ -18,24 +18,13 @@ import nl from './nl';
 import pl from './pl';
 import tr from './tr';
 import uk from './uk';
+import {LANGUAGES} from './languages';
+export {LANGUAGES};
 
 export const MESSAGES = {ru, en, de, fr, es, it, pt, nl, pl, tr, uk};
 
 // Только языки на латинице и кириллице — их покрывает встроенный шрифт PT Sans.
 // Названия — на самом языке, чтобы человек нашёл свой, даже если интерфейс на чужом.
-export const LANGUAGES = [
-    {code: 'ru', name: 'Русский'},
-    {code: 'en', name: 'English'},
-    {code: 'de', name: 'Deutsch'},
-    {code: 'fr', name: 'Français'},
-    {code: 'es', name: 'Español'},
-    {code: 'it', name: 'Italiano'},
-    {code: 'pt', name: 'Português'},
-    {code: 'nl', name: 'Nederlands'},
-    {code: 'pl', name: 'Polski'},
-    {code: 'tr', name: 'Türkçe'},
-    {code: 'uk', name: 'Українська'},
-];
 
 function lookup(dict, key) {
     return key.split('.').reduce((obj, part) => (obj && obj[part] !== undefined ? obj[part] : undefined), dict);
