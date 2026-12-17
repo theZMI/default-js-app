@@ -189,6 +189,19 @@ export default {
   }
 }
 
+// Контурная кнопка номера: синие текст и рамка, прозрачный фон — и при наведении
+// (#app — перебить общий #app .btn, который красит текст в цвет темы)
+#app .thanks-btn.btn-outline-primary {
+  color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  background-color: transparent;
+  text-shadow: none;
+
+  &:hover, &:focus-visible, &:active {
+    background-color: rgba(var(--bs-primary-rgb), 0.12);
+  }
+}
+
 .thanks-logo {
   width: 22px;
   height: 22px;

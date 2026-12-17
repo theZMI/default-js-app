@@ -10,6 +10,8 @@
     <p class="mt-4">
       <span class="text-secondary">{{ $t('about.version') }}:</span> {{ version }}
     </p>
+    <!-- Сайт разработчика — во внешнем браузере (support/distribution.js) -->
+    <button type="button" class="btn rounded-pill btn-min-width about-dev-link mt-3" @click="openDeveloperSite">{{ $t('about.developerSite') }}</button>
 
     <div v-if="showUpdateCheck" class="mt-4">
       <check-updates-page hide-version />
@@ -18,6 +20,7 @@
 </template>
 
 <script>
+import {DEVELOPER_SITE_URL, openExternalLink} from '@/support/distribution';
 import {FEATURES} from '@/config/features';
 import {CURRENT_VERSION} from '@/native/appUpdates';
 import CheckUpdatesPage from '@/components/CheckUpdatesPage.vue';
@@ -30,6 +33,11 @@ export default {
       version: CURRENT_VERSION,
       showUpdateCheck: FEATURES.appUpdates,
     }
+  },
+  methods: {
+    openDeveloperSite() {
+      openExternalLink(DEVELOPER_SITE_URL);
+    },
   },
 };
 </script>
@@ -64,5 +72,18 @@ h3 {
   backdrop-filter: $site-glass-blur;
   line-height: 1.5;
   opacity: 0.9;
+}
+
+// Ссылка на сайт разработчика (thezmi.pro): синие текст и рамка, прозрачный фон
+// (#app — перебить общий #app .btn, который красит текст в цвет темы)
+#app .about-dev-link {
+  color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  background-color: transparent;
+  text-shadow: none;
+
+  &:hover, &:focus-visible, &:active {
+    background-color: rgba(var(--bs-primary-rgb), 0.12);
+  }
 }
 </style>

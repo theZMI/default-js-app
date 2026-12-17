@@ -65,6 +65,7 @@ export default {
     },
     about: {
         version: 'Версия',
+        developerSite: 'Сайт разработчика',
     },
     notFound: {
         text: 'Мы не смогли найти нужный раздел',

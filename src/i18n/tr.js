@@ -65,6 +65,7 @@ export default {
     },
     about: {
         version: 'Sürüm',
+        developerSite: 'Geliştiricinin sitesi',
     },
     notFound: {
         text: 'Bu sayfayı bulamadık',

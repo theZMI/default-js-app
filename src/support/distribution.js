@@ -72,20 +72,28 @@ export const SHOW_THANKS = true;
 export const TRANSFER_URL = 'https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79992553777&bankCode=100000000111';
 export const TRANSFER_PHONE = '+7 999 255 37 77';
 
+// Сайт разработчика — кнопка на странице «О приложении»
+export const DEVELOPER_SITE_URL = 'https://thezmi.pro/';
+
 /**
- * Открыть ссылку на перевод вне приложения.
+ * Открыть внешнюю ссылку вне приложения.
  * Cordova: с InAppBrowser — системным браузером; без него — переходом по адресу: Cordova перехватывает
  * переход на внешний https (allow-intent в config.xml) и отдаёт его системе. Веб и десктоп — новым окном
  * (обёртка для Windows/Linux/macOS должна открывать новые окна во внешнем браузере).
  */
-export function openTransfer() {
+export function openExternalLink(url) {
     if (typeof window === 'undefined') return;
     if (window.cordova) {
-        if (window.cordova.InAppBrowser) window.cordova.InAppBrowser.open(TRANSFER_URL, '_system');
-        else window.location.href = TRANSFER_URL;
+        if (window.cordova.InAppBrowser) window.cordova.InAppBrowser.open(url, '_system');
+        else window.location.href = url;
         return;
     }
-    window.open(TRANSFER_URL, '_blank', 'noopener');
+    window.open(url, '_blank', 'noopener');
+}
+
+/** Открыть ссылку на перевод (Сбер) вне приложения. */
+export function openTransfer() {
+    openExternalLink(TRANSFER_URL);
 }
 
 /** Скопировать номер (без пробелов). Clipboard API есть не везде — запасной путь через textarea. */

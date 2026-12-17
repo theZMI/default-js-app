@@ -65,6 +65,7 @@ export default {
     },
     about: {
         version: 'Versione',
+        developerSite: 'Sito dello sviluppatore',
     },
     notFound: {
         text: 'Non abbiamo trovato questa pagina',
