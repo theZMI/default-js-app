@@ -93,6 +93,11 @@ export const FEATURES = {
     // Открытие ссылок во внешнем браузере / системных приложениях: cordova-plugin-inappbrowser
     externalLinks: true,
 
+    // «Сказать спасибо» (/thanks, меню «Дополнительно»): чем платить — по типу сборки
+    // (src/support/distribution.js): перевод автору в вебе, APK с сайта и десктопе, покупки магазина
+    // (cordova-plugin-purchase) в Google Play / App Store / Mac App Store
+    thanks: true,
+
     // Информация об устройстве: cordova-plugin-device (в вебе — userAgent)
     deviceInfo: true,
 

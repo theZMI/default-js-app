@@ -1,3 +1,9 @@
+# «Сказать спасибо»: тип сборки (src/support/distribution.js) — web, apk, windows, linux, mac
+# (перевод автору) или google-play, app-store, mac-app-store, rustore (покупки магазина).
+# Пусто — по платформе: веб → web, iOS → app-store, Android → google-play.
+# APK для установки с сайта: `make build-android-release DISTRIBUTION=apk`.
+DISTRIBUTION ?=
+
 # --- Сборка под конкретную платформу --------------------------------------------
 # Каждая цель передаёт VUE_APP_PLATFORM — он перекрывает EnvConfig.PLATFORM из
 # src/envs/*.js (см. src/config/platform.js), так что все версии собираются
@@ -33,13 +39,13 @@ test:
 
 # Веб-версия — статика в dist/ (hash-роутер, отдельный сервер не нужен)
 build-web:
-	VUE_APP_PLATFORM=$(PLATFORM) npm run build
+	VUE_APP_DISTRIBUTION=$(DISTRIBUTION) VUE_APP_PLATFORM=$(PLATFORM) npm run build
 
 # Android-приложение (debug APK) → dist-apps/<version из package.json>.apk.
 # Каждая сборка APK/iOS и выкладка веба поднимает версию (scripts/bump-version.mjs)
 build-android:
 	node scripts/bump-version.mjs
-	VUE_APP_PLATFORM=$(PLATFORM) npm run build
+	VUE_APP_DISTRIBUTION=$(DISTRIBUTION) VUE_APP_PLATFORM=$(PLATFORM) npm run build
 	node auto-build-app/prepare-to-cordova.js
 	node auto-build-app/copy-to-cordova-project.js
 	node auto-build-app/build-android-app.js
@@ -50,7 +56,7 @@ build-android:
 # Версия поднимается сама (scripts/bump-version.mjs) — Google Play примет только бо́льшую.
 build-android-release:
 	node scripts/bump-version.mjs
-	VUE_APP_PLATFORM=android npm run build
+	VUE_APP_DISTRIBUTION=$(DISTRIBUTION) VUE_APP_PLATFORM=android npm run build
 	node auto-build-app/prepare-to-cordova.js
 	node auto-build-app/copy-to-cordova-project.js
 	node auto-build-app/build-android-release.js
@@ -69,14 +75,14 @@ install-android:
 # артефакт — в $(CORDOVA_DIR)/platforms/ios/build (или собрать из .xcworkspace)
 build-ios:
 	node scripts/bump-version.mjs
-	VUE_APP_PLATFORM=$(PLATFORM) npm run build
+	VUE_APP_DISTRIBUTION=$(DISTRIBUTION) VUE_APP_PLATFORM=$(PLATFORM) npm run build
 	node auto-build-app/prepare-to-cordova.js
 	node auto-build-app/copy-to-cordova-project.js
 	node auto-build-app/build-ios-app.js
 
 # Без Xcode: только подготовка iOS-проекта (www + плагины + Info.plist)
 prepare-ios:
-	VUE_APP_PLATFORM=$(PLATFORM) npm run build
+	VUE_APP_DISTRIBUTION=$(DISTRIBUTION) VUE_APP_PLATFORM=$(PLATFORM) npm run build
 	node auto-build-app/prepare-to-cordova.js
 	node auto-build-app/copy-to-cordova-project.js
 	cd $(CORDOVA_DIR) && cordova prepare ios

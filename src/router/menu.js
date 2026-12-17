@@ -48,6 +48,15 @@ const MENU = [
         section: 'extra',
     },
     {
+        link: '/thanks',
+        name: 'menu.thanks',
+        icon: 'bi-heart-fill',
+        componentName: 'ThanksPage',
+        bottom: false,
+        section: 'extra',
+        feature: 'thanks',
+    },
+    {
         link: '/about',
         name: 'menu.about',
         icon: 'bi-info-circle-fill',

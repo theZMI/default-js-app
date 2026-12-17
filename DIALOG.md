@@ -83,3 +83,4 @@ zuma-app («Квакша»). 27.11 догнала их по оболочке (н
   Раньше навигация была network-first: белый экран на медленной сети и ошибка Safari без сети.
 - Кэш: префикс приложения + версия, старые версии удаляются при активации.
 - Проверено на собранном сайте: в кэше 15 файлов, после `Network → Offline` приложение открылось.
+- 2026-12-17: «Сказать спасибо» (/thanks, ThanksPage.vue, FEATURES.thanks, пункт «Дополнительно»): тип сборки — src/support/distribution.js (общий с играми и плеером): web, apk, windows, linux, mac — перевод автору (Сбер + номер для СБП); google-play, app-store, mac-app-store, rustore — покупки магазина (src/support/thanksStore.js, cordova-plugin-purchase добавлен в cordova-проект). Makefile DISTRIBUTION=…; ключи menu.thanks и thanks.* в 11 языках; синий контурный btn-outline-primary в bootstrap-overwrite.scss.
