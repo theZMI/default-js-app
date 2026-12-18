@@ -8,6 +8,7 @@
 // И задаёт константу __APP_BUILD_ID__ — id этой сборки в коде страницы.
 import fs from 'node:fs';
 import path from 'node:path';
+import {assertBlur} from './check-blur.mjs';
 
 // В кэш не идут: сам SW и служебные файлы офлайн-сборки (их всегда берут с сервера)
 const SKIP = new Set(['service-worker.js', 'precache.json', 'version.json']);
@@ -37,6 +38,7 @@ export function offlineBuild({version = '', buildTime = ''} = {}) {
         },
         closeBundle() {
             if (!fs.existsSync(path.join(outDir, 'index.html'))) return;
+            assertBlur(outDir);
             const files = new Set(['./']);
             for (const file of walk(outDir)) {
                 const rel = path.relative(outDir, file).split(path.sep).join('/');

@@ -2,7 +2,7 @@
   <div class="fixed-bottom bottom-main-menu-wrapper" v-if="showMenu">
     <div class="bottom-main-menu">
       <button v-if="addButtonAllMenu" class="bottom-main-menu-item" type="button" :aria-label="$t('menu.all')" @click="$emit('openMainMenu')">
-        <i class="bi bi-list"></i>
+        <i class="bi bi-list" :class="{'has-update': update.available}"></i>
         <span>{{ $t('menu.all') }}</span>
       </button>
       <router-link v-for="item in menu" :key="item.link" :aria-label="$t(item.shortName || item.name)" class="bottom-main-menu-item" :class="{'active': isActive(item)}" :to="item.link" @click="$emit('closeMainMenu')">
@@ -18,11 +18,13 @@
 
 <script>
 import {bottomMenuItems} from '@/router/menu';
+import {updateNotice} from '@/helpers/updateNotice';
 
 export default {
   emits: ['openMainMenu', 'closeMainMenu'],
   data() {
     return {
+      update: updateNotice,
       // Кнопка «Всё меню» открывает боковое меню (там все пункты, включая «Дополнительно»)
       addButtonAllMenu: true,
     }
@@ -177,6 +179,23 @@ export default {
         font-weight: normal;
       }
     }
+  }
+}
+
+// Красная точка на «Всё меню»: вышла новая версия (helpers/updateNotice.js)
+.bottom-main-menu .bi.has-update {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #F0263C;
+    box-shadow: 0 0 0 2px #FFF;
   }
 }
 </style>

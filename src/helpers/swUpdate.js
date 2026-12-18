@@ -10,6 +10,14 @@ export function swSupported() {
     return typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !window.cordova;
 }
 
+// Регистрация не удалась (запрещена настройками браузера, встроенный браузер, сбой загрузки) —
+// service worker уже не появится, ждать его на каждой проверке незачем
+let swFailed = false;
+
+export function markSwFailed() {
+    swFailed = true;
+}
+
 export function isOnline() {
     return typeof navigator === 'undefined' || navigator.onLine !== false;
 }
@@ -17,7 +25,7 @@ export function isOnline() {
 // navigator.serviceWorker.ready может не разрешиться никогда (SW не установился, первый
 // запуск без сети, iOS «забыл» регистрацию) — ожидание обязательно ограничиваем
 async function registration() {
-    if (!swSupported()) {
+    if (!swSupported() || swFailed) {
         return null;
     }
     try {
@@ -33,7 +41,7 @@ async function registration() {
 // Отправляет сообщение активному SW и ждёт ответ (MessageChannel)
 async function sendToSw(message, timeoutMs) {
     const reg = await registration();
-    const worker = (reg && reg.active) || navigator.serviceWorker.controller;
+    const worker = (reg && reg.active) || (swSupported() && navigator.serviceWorker.controller);
     if (!worker) {
         throw new Error('service worker недоступен');
     }
@@ -93,6 +101,27 @@ export async function activateBuild(buildId) {
     if (!result || !result.ok) {
         throw new Error((result && result.error) || 'не удалось включить сборку');
     }
+}
+
+// Есть ли на сервере сборка новее. state — ответ service worker'а или null, если его нет:
+// тогда сравниваем с открытой сборкой. Открытую сверяем и при живом service worker'е —
+// её могла обогнать соседняя вкладка или подсунуть старую кэш браузера
+export function isNewBuild(remoteId, state, buildId = BUILD_ID) {
+    if (!remoteId) {
+        return false;
+    }
+    const activeBuild = state && state.activeBuild;
+    return Boolean((buildId && remoteId !== buildId) || (activeBuild && remoteId !== activeBuild));
+}
+
+// Перезагрузка мимо кэша браузера: свежая страница кладётся в него до перезагрузки
+export async function reloadFresh() {
+    try {
+        await fetch('./', {cache: 'reload'});
+    } catch (e) {
+        // нет сети — откроется то, что сохранено
+    }
+    location.reload();
 }
 
 export async function clearEverything() {

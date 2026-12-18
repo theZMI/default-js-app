@@ -17,7 +17,11 @@
         <div class="header text-secondary">{{ $t('menu.extra') }}</div>
         <ul class="list-unstyled" data-bs-dismiss="offcanvas">
           <li v-for="item in menuBottom" :key="item.link">
-            <router-link class="menu-item" :class="{active: isActive(item)}" :to="item.link"><span>{{ $t(item.name) }}</span></router-link>
+            <router-link class="menu-item" :class="{active: isActive(item)}" :to="item.link">
+              <span>{{ $t(item.name) }}</span>
+              <!-- есть новая версия (helpers/updateNotice.js) -->
+              <span v-if="item.link === '/updates' && update.available" class="menu-update-badge">{{ $t('updates.badge') }}</span>
+            </router-link>
           </li>
           <!-- Установка сайта как приложения (PWA) — только в браузере и если браузер это умеет:
                системное окно — по нажатию; на iPhone/iPad — подсказка ниже (src/native/pwaInstall.js) -->
@@ -35,7 +39,7 @@
   </div>
   <!-- APP.MENU_STYLE = 'burger': кнопка «☰» в левом верхнем углу открывает боковое меню
        (и свайпом слева — через openMenu()) -->
-  <button v-if="isBurger" class="menu-burger" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasUserMenu"
+  <button v-if="isBurger" class="menu-burger" :class="{'has-update': update.available}" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasUserMenu"
           aria-controls="offcanvasUserMenu" :aria-label="$t('menu.all')">
     <i class="bi bi-list"></i>
   </button>
@@ -53,6 +57,7 @@
 
 <script>
 import {mainMenuItems, extraMenuItems} from '@/router/menu';
+import {updateNotice} from '@/helpers/updateNotice';
 import {APP} from '@/config/app';
 import {pwaInstall, promptInstall} from '@/native/pwaInstall';
 
@@ -60,6 +65,7 @@ export default {
   data() {
     return {
       pwa: pwaInstall,
+      update: updateNotice,
       isBurger: APP.MENU_STYLE === 'burger',
     };
   },
@@ -142,6 +148,19 @@ export default {
   line-height: 1;
   color: var(--app-fg);
   -webkit-tap-highlight-color: transparent;
+
+  // Красная точка: вышла новая версия (helpers/updateNotice.js)
+  &.has-update::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #F0263C;
+    box-shadow: 0 0 0 2px #FFF;
+  }
 }
 
 .offcanvas {
@@ -215,4 +234,17 @@ export default {
   }
 }
 
+// Метка «Новая версия» у пункта «Обновление»
+.offcanvas .menu-update-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 50rem;
+  background: #D91E36;
+  color: #FFF;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
+  vertical-align: 2px;
+}
 </style>

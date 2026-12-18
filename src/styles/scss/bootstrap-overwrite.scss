@@ -89,9 +89,22 @@
     }
   }
 
-  .offcanvas-backdrop.show {
-    opacity: 0.75;
-    backdrop-filter: $site-modal-blur;
+  // Под боковым меню — полупрозрачный цвет, а сам слой непрозрачный (opacity: 1): под сплошным чёрным
+  // фоном с opacity размытия не видно. Плавно меняются цвет и сила размытия.
+  .offcanvas-backdrop {
+    &.fade,
+    &.show {
+      opacity: 1;
+    }
+
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0);
+    transition: background-color 0.25s ease, backdrop-filter 0.25s ease;
+
+    &.show {
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: $site-modal-blur;
+    }
   }
 
   .offcanvas.offcanvas-bottom {

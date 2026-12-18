@@ -254,7 +254,8 @@ async function legacyMatch(request) {
 }
 
 async function navigationResponse(request) {
-    const active = await activeCache();
+    // Сбой IndexedDB не должен мешать открыть игру — тогда берём с сайта
+    const active = await activeCache().catch(() => null);
     if (active) {
         if (await buildIsComplete(active.cache)) {
             return active.cache.match('./index.html');
@@ -263,16 +264,19 @@ async function navigationResponse(request) {
         await kvSet('activeBuild', null);
         await caches.delete(buildCacheName(active.buildId));
     }
-    // Офлайн-сборки ещё нет (первый запуск или только что сменился service worker) — сайт
+    // Офлайн-сборки ещё нет (первый запуск или только что сменился service worker) — сайт.
+    // no-cache — спросить сервер: иначе браузер отдаёт из своего кэша старую страницу. Запрос —
+    // по адресу, а не самим request: для первого перехода после запуска Chrome настройку cache
+    // не учитывает. redirect: 'manual' — перенаправление выполнит сам браузер
     try {
-        return await fetch(request);
+        return await fetch(request.url, {cache: 'no-cache', redirect: 'manual'});
     } catch (e) {
         return (await legacyMatch(new Request('./index.html'))) || offlinePage();
     }
 }
 
 async function fileResponse(request) {
-    const active = await activeCache();
+    const active = await activeCache().catch(() => null);
     if (active) {
         // Весь файл и на запрос части (звуки, видео): браузер принимает полный ответ 200
         const cached = await active.cache.match(request, {ignoreVary: true});

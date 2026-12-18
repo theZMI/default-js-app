@@ -23,7 +23,8 @@ import { apiQueue } from '@/libraries/offlineQueue'
 import 'bootstrap/js/dist/offcanvas'
 import '@/styles/scss/bootstrap-icons.scss'
 import { initChunkErrorGuard } from '@/helpers/chunkErrorGuard'
-import { ensureCurrentBuildCached } from '@/helpers/swUpdate'
+import { ensureCurrentBuildCached, markSwFailed } from '@/helpers/swUpdate'
+import { initUpdateNotice } from '@/helpers/updateNotice'
 
 // Тема и масштаб — до монтирования, чтобы не мигала тёмная тема при светлой настройке
 initSettings()
@@ -83,9 +84,14 @@ window.addEventListener('pageshow', () => {
 // (без хэша) dev-URL и будет подсовывать старый бандл после каждой пересборки.
 if (!window.cordova && location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
     if (FEATURES.pwa && import.meta.env.PROD) {
+        initUpdateNotice();
         window.addEventListener('load', () => {
             // updateViaCache: 'none' — скрипт SW при проверке обновлений всегда мимо HTTP-кэша
             navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`, {updateViaCache: 'none'})
+                .catch((e) => {
+                    markSwFailed();
+                    throw e;
+                })
                 // Первый запуск: кладём ЭТУ сборку в офлайн-кэш (следующие — только по кнопке
                 // на странице «Обновление», см. helpers/swUpdate.js)
                 .then(() => navigator.serviceWorker.ready)

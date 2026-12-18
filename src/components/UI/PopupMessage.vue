@@ -28,7 +28,18 @@ export default {
 @import "@/styles/scss/my-vars.scss";
 
 .modal {
-  background: $site-background;
+  // Под окном видна размытая страница: тон — отдельным слоем, чтобы он подходил и светлой, и тёмной теме
+  background: transparent;
+  backdrop-filter: $site-modal-blur;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: $site-background;
+    opacity: 0.78;
+  }
 
   .modal-header {
     border-color: transparent;

@@ -43,7 +43,8 @@
 <script>
 import {FEATURES} from '@/config/features';
 import {CURRENT_VERSION} from '@/native/appUpdates';
-import {BUILD_ID, activateBuild, clearEverything, fetchPrecache, fetchVersion, getState, isOnline, prepareBuild, swSupported} from '@/helpers/swUpdate';
+import {activateBuild, clearEverything, fetchPrecache, fetchVersion, getState, isNewBuild, isOnline, prepareBuild, reloadFresh} from '@/helpers/swUpdate';
+import {updateNotice} from '@/helpers/updateNotice';
 import CheckUpdatesPage from '@/components/CheckUpdatesPage.vue';
 
 export default {
@@ -75,10 +76,6 @@ export default {
     async check() {
       this.hasUpdates = false;
       this.error = '';
-      if (!swSupported()) {
-        this.error = this.$t('updates.errNoSw');
-        return;
-      }
       if (!isOnline()) {
         this.error = this.$t('updates.errOffline');
         return;
@@ -87,13 +84,9 @@ export default {
       this.busyLabel = this.$t('updates.checking');
       try {
         const [remote, state] = await Promise.all([fetchVersion(), getState()]);
-        if (!state) {
-          this.error = this.$t('updates.errState');
-        } else if (remote.id && remote.id !== (state.activeBuild || BUILD_ID)) {
-          // Первый запуск: сборка ещё сохраняется и activeBuild пуст — сравнили с открытой,
-          // иначе последняя версия выглядела бы как новая
-          this.hasUpdates = true;
-        }
+        // Без service worker'а (state пуст) игра открывается прямо с сайта — версию сравнить можно и так
+        this.hasUpdates = isNewBuild(remote.id, state);
+        updateNotice.available = this.hasUpdates;
       } catch (e) {
         this.error = this.$t('updates.errCheck');
       } finally {
@@ -109,6 +102,11 @@ export default {
       this.busyLabel = this.$t('updates.downloading');
       this.error = '';
       try {
+        if (!(await getState())) {
+          // Офлайн-кэша нет — новая версия просто открывается с сайта
+          await reloadFresh();
+          return;
+        }
         const [remote, precache] = await Promise.all([fetchVersion(), fetchPrecache()]);
         if (precache.id !== remote.id) {
           this.error = this.$t('updates.errNotReady');
@@ -140,7 +138,7 @@ export default {
       this.busy = true;
       this.busyLabel = this.$t('updates.resetting');
       await clearEverything();
-      location.reload();
+      await reloadFresh();
     },
   },
 };
