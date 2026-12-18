@@ -5,6 +5,7 @@ export default {
         description: 'Vorlage für JS-Apps (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Aktualisierung',
         home: 'Start',
         examples: 'Funktionsbeispiele',
         examplesShort: 'Beispiele',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Version',
-        developerSite: 'Website des Entwicklers',
+        madeBy: 'Entwickelt von {name}',
     },
     notFound: {
         text: 'Diese Seite wurde nicht gefunden',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Wird aktualisiert...',
+    },
+    updates: {
+        check: 'Nach Updates suchen',
+        checking: 'Suche nach Updates...',
+        checkAgain: 'Erneut prüfen',
+        latest: 'Du hast die neueste Version',
+        available: 'Eine neue Version ist verfügbar',
+        apply: 'Aktualisieren',
+        downloading: 'Update wird heruntergeladen...',
+        resetting: 'Cache wird geleert...',
+        troubleHint: 'Wenn etwas nicht richtig funktioniert,',
+        resetLink: 'leere den Cache',
+        resetTitle: 'Cache leeren',
+        resetYes: 'Leeren',
+        resetConfirm: 'Gespeicherte App-Dateien löschen und neu herunterladen?',
+        errNoSw: 'Dieser Browser unterstützt keinen Offline-Modus.',
+        errOffline: 'Keine Internetverbindung.',
+        errState: 'Der Zustand des Offline-Caches konnte nicht gelesen werden.',
+        errCheck: 'Prüfung fehlgeschlagen: Der Server antwortet nicht.',
+        errNotReady: 'Der Server stellt die neue Version noch nicht bereit. Versuche es in einer Minute erneut.',
+        errDownload: 'Das Update konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuche es erneut.',
+        chunkTitle: 'Ein Teil der App konnte nicht geladen werden',
+        chunkText: 'Meist hilft ein Update.',
+        chunkReset: 'Aktualisieren',
+        chunkReload: 'Neu laden',
     },
 };

@@ -64,6 +64,14 @@ const MENU = [
         bottom: false,
         section: 'extra',
     },
+    // Сайт и PWA: игра работает из сохранённой сборки, новая — по кнопке на этой странице
+    ...(FEATURES.pwa ? [{
+        link: '/updates',
+        name: 'menu.updates',
+        icon: 'bi-arrow-repeat',
+        componentName: 'UpdatesPage',
+        section: 'extra',
+    }] : []),
 ];
 
 export const menuItems = MENU.filter((item) => !item.feature || FEATURES[item.feature]);

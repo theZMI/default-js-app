@@ -5,6 +5,7 @@ export default {
         description: 'Sjabloon voor JS-apps (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Update',
         home: 'Start',
         examples: 'Voorbeelden van functies',
         examplesShort: 'Voorbeelden',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Versie',
-        developerSite: 'Website van de ontwikkelaar',
+        madeBy: 'Gemaakt door {name}',
     },
     notFound: {
         text: 'We konden deze pagina niet vinden',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Bijwerken...',
+    },
+    updates: {
+        check: 'Controleren op updates',
+        checking: 'Controleren op updates...',
+        checkAgain: 'Opnieuw controleren',
+        latest: 'Je hebt de nieuwste versie',
+        available: 'Er is een nieuwe versie',
+        apply: 'Bijwerken',
+        downloading: 'Update downloaden...',
+        resetting: 'Cache wissen...',
+        troubleHint: 'Als iets niet goed werkt,',
+        resetLink: 'wis dan de cache',
+        resetTitle: 'Cache wissen',
+        resetYes: 'Wissen',
+        resetConfirm: 'Opgeslagen app-bestanden verwijderen en opnieuw downloaden?',
+        errNoSw: 'Deze browser ondersteunt geen offlinemodus.',
+        errOffline: 'Geen internetverbinding.',
+        errState: 'De status van de offline cache kon niet worden gelezen.',
+        errCheck: 'Controleren mislukt: de server reageert niet.',
+        errNotReady: 'De server kan de nieuwe versie nog niet leveren. Probeer het over een minuut opnieuw.',
+        errDownload: 'De update kon niet worden gedownload. Controleer de verbinding en probeer het opnieuw.',
+        chunkTitle: 'Een deel van de app kon niet worden geladen',
+        chunkText: 'Meestal helpt bijwerken.',
+        chunkReset: 'Bijwerken',
+        chunkReload: 'Opnieuw laden',
     },
 };

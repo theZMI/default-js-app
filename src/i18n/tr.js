@@ -5,6 +5,7 @@ export default {
         description: 'JS uygulama şablonu (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Güncelleme',
         home: 'Ana sayfa',
         examples: 'Özellik örnekleri',
         examplesShort: 'Örnekler',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Sürüm',
-        developerSite: 'Geliştiricinin sitesi',
+        madeBy: '{name} tarafından yapıldı',
     },
     notFound: {
         text: 'Bu sayfayı bulamadık',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Güncelleniyor...',
+    },
+    updates: {
+        check: 'Güncellemeleri denetle',
+        checking: 'Güncellemeler denetleniyor...',
+        checkAgain: 'Yeniden denetle',
+        latest: 'En son sürümü kullanıyorsunuz',
+        available: 'Yeni bir sürüm var',
+        apply: 'Güncelle',
+        downloading: 'Güncelleme indiriliyor...',
+        resetting: 'Önbellek temizleniyor...',
+        troubleHint: 'Bir şey düzgün çalışmıyorsa',
+        resetLink: 'önbelleği temizleyin',
+        resetTitle: 'Önbelleği temizle',
+        resetYes: 'Temizle',
+        resetConfirm: 'Kaydedilmiş uygulama dosyaları silinip yeniden indirilsin mi?',
+        errNoSw: 'Bu tarayıcı çevrimdışı modu desteklemiyor.',
+        errOffline: 'İnternet bağlantısı yok.',
+        errState: 'Çevrimdışı önbelleğin durumu okunamadı.',
+        errCheck: 'Denetlenemedi: sunucu yanıt vermiyor.',
+        errNotReady: 'Sunucu yeni sürümü henüz sunmaya hazır değil. Bir dakika sonra deneyin.',
+        errDownload: 'Güncelleme indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.',
+        chunkTitle: 'Uygulamanın bir bölümü yüklenemedi',
+        chunkText: 'Genellikle güncellemek işe yarar.',
+        chunkReset: 'Güncelle',
+        chunkReload: 'Yeniden yükle',
     },
 };

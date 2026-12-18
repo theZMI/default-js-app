@@ -4,10 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
+import {offlineBuild} from './scripts/offline-build.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const BUILD_TIME = new Date().toLocaleString('ru-RU', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
 
 // Локальные env-конфиги (src/envs/local.js, prod.js) в git не хранятся — у каждого
 // проекта свои адреса серверов. На свежем чекауте создаём их из *.example.js,
@@ -56,10 +60,10 @@ function writeBootstrapIconsGlyphs(production) {
     }
 }
 
-// Имя кэша service worker'а — «<name>-<version>» из package.json: public/service-worker.js
-// копируется в dist как есть, поэтому метку __APP_CACHE_NAME__ заменяем уже в готовом файле.
-// Свой префикс у каждого приложения (несколько PWA на одном домене не мешают друг другу),
-// новая версия — новый кэш (поднимать CACHE_VERSION руками больше не нужно).
+// Имя приложения в service worker'е — «name» из package.json: public/service-worker.js
+// копируется в dist как есть, поэтому метку __APP_ID__ заменяем уже в готовом файле.
+// Свой префикс кэша у каждого приложения (несколько PWA на одном домене не мешают друг другу).
+// Версии в имени нет: SW должен быть одинаковым от сборки к сборке (см. public/service-worker.js).
 function swCacheName() {
     let outDir = 'dist';
     return {
@@ -71,8 +75,8 @@ function swCacheName() {
         closeBundle() {
             const file = path.resolve(ROOT, outDir, 'service-worker.js');
             if (!fs.existsSync(file)) return;
-            const name = `${pkg.name}-${pkg.version}`.replace(/[^a-zA-Z0-9._-]/g, '-');
-            fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/__APP_CACHE_NAME__/g, name));
+            const name = String(pkg.name).replace(/[^a-zA-Z0-9._-]/g, '-');
+            fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/__APP_ID__/g, name));
         },
     };
 }
@@ -91,7 +95,8 @@ export default defineConfig(({command}) => {
         // (VUE_APP_PLATFORM ставит Makefile, VUE_APP_ENV — для APK на локальный бэкенд)
         envPrefix: ['VITE_', 'VUE_APP_'],
 
-        plugins: [vue(), swCacheName()],
+        // offlineBuild — precache.json и version.json для офлайн-сборки (scripts/offline-build.mjs)
+        plugins: [offlineBuild({version: pkg.version, buildTime: BUILD_TIME}), vue(), swCacheName()],
 
         define: {
             __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
@@ -99,9 +104,7 @@ export default defineConfig(({command}) => {
             __APP_VERSION__: JSON.stringify(pkg.version),
             // Метка сборки — видна на странице «О приложении»; по ней на устройстве
             // можно понять, доехал ли свежий деплой (версия меняется редко)
-            __APP_BUILD_TIME__: JSON.stringify(new Date().toLocaleString('ru-RU', {
-                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
-            })),
+            __APP_BUILD_TIME__: JSON.stringify(BUILD_TIME),
         },
 
         resolve: {

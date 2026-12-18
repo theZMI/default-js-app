@@ -5,6 +5,7 @@ export default {
         description: 'Modelo de app JS (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Atualização',
         home: 'Início',
         examples: 'Exemplos de recursos',
         examplesShort: 'Exemplos',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Versão',
-        developerSite: 'Site do desenvolvedor',
+        madeBy: 'Feito por {name}',
     },
     notFound: {
         text: 'Não encontramos esta página',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Atualizando...',
+    },
+    updates: {
+        check: 'Procurar atualizações',
+        checking: 'Procurando atualizações...',
+        checkAgain: 'Verificar de novo',
+        latest: 'Você tem a versão mais recente',
+        available: 'Há uma nova versão',
+        apply: 'Atualizar',
+        downloading: 'Baixando a atualização...',
+        resetting: 'Limpando o cache...',
+        troubleHint: 'Se algo não estiver funcionando,',
+        resetLink: 'limpe o cache',
+        resetTitle: 'Limpar o cache',
+        resetYes: 'Limpar',
+        resetConfirm: 'Apagar os arquivos salvos do aplicativo e baixá-los de novo?',
+        errNoSw: 'Este navegador não suporta o modo offline.',
+        errOffline: 'Sem conexão com a internet.',
+        errState: 'Não foi possível ler o estado do cache offline.',
+        errCheck: 'Não foi possível verificar: o servidor não responde.',
+        errNotReady: 'O servidor ainda não está pronto para fornecer a nova versão. Tente em um minuto.',
+        errDownload: 'Não foi possível baixar a atualização. Verifique a conexão e tente de novo.',
+        chunkTitle: 'Não foi possível carregar parte do aplicativo',
+        chunkText: 'Normalmente atualizar resolve.',
+        chunkReset: 'Atualizar',
+        chunkReload: 'Recarregar',
     },
 };

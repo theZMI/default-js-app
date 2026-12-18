@@ -22,6 +22,7 @@ export default [
                 // Константы, которые подставляет vite.config.mjs (define)
                 __APP_VERSION__: 'readonly',
                 __APP_BUILD_TIME__: 'readonly',
+                __APP_BUILD_ID__: 'readonly',
             },
         },
         rules: {

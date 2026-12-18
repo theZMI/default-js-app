@@ -7,6 +7,7 @@ import {exampleRoutes} from "@/components/examples";
 // браузер докачивает их в простое (а service worker кладёт в кэш для офлайна).
 const ExamplesPage = () => import("@/components/examples/ExamplesPage.vue");
 const AboutPage = () => import("@/components/AboutPage.vue");
+const UpdatesPage = () => import("@/components/UpdatesPage.vue");
 const ThanksPage = () => import("@/components/ThanksPage.vue");
 const SettingsPage = () => import("@/components/SettingsPage.vue");
 const GuidePage = () => import("@/components/GuidePage.vue");
@@ -51,6 +52,11 @@ export const routes = [
         path: '/about',
         name: 'about',
         component: AboutPage,
+    },
+    {
+        path: '/updates',
+        name: 'updates',
+        component: UpdatesPage,
     },
     ...(FEATURES.appUpdates ? [{
         path: '/check-updates',

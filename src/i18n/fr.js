@@ -5,6 +5,7 @@ export default {
         description: 'Modèle d’application JS (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Mise à jour',
         home: 'Accueil',
         examples: 'Exemples de fonctions',
         examplesShort: 'Exemples',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Version',
-        developerSite: 'Site du développeur',
+        madeBy: 'Créé par {name}',
     },
     notFound: {
         text: 'Nous n’avons pas trouvé cette page',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Mise à jour...',
+    },
+    updates: {
+        check: 'Rechercher une mise à jour',
+        checking: 'Recherche de mise à jour...',
+        checkAgain: 'Vérifier à nouveau',
+        latest: 'Vous avez la dernière version',
+        available: 'Une nouvelle version est disponible',
+        apply: 'Mettre à jour',
+        downloading: 'Téléchargement de la mise à jour...',
+        resetting: 'Vidage du cache...',
+        troubleHint: 'Si quelque chose ne fonctionne pas,',
+        resetLink: 'videz le cache',
+        resetTitle: 'Vider le cache',
+        resetYes: 'Vider',
+        resetConfirm: 'Supprimer les fichiers enregistrés de l\'application et les télécharger à nouveau ?',
+        errNoSw: 'Ce navigateur ne prend pas en charge le mode hors ligne.',
+        errOffline: 'Pas de connexion Internet.',
+        errState: 'Impossible de lire l\'état du cache hors ligne.',
+        errCheck: 'Vérification impossible : le serveur ne répond pas.',
+        errNotReady: 'Le serveur n\'est pas encore prêt à fournir la nouvelle version. Réessayez dans une minute.',
+        errDownload: 'Impossible de télécharger la mise à jour. Vérifiez la connexion et réessayez.',
+        chunkTitle: 'Une partie de l\'application n\'a pas pu se charger',
+        chunkText: 'Une mise à jour aide généralement.',
+        chunkReset: 'Mettre à jour',
+        chunkReload: 'Recharger',
     },
 };

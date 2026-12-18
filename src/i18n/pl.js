@@ -5,6 +5,7 @@ export default {
         description: 'Szablon aplikacji JS (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Aktualizacja',
         home: 'Start',
         examples: 'Przykłady funkcji',
         examplesShort: 'Przykłady',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Wersja',
-        developerSite: 'Strona dewelopera',
+        madeBy: 'Stworzone przez {name}',
     },
     notFound: {
         text: 'Nie znaleźliśmy tej strony',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Aktualizujemy...',
+    },
+    updates: {
+        check: 'Sprawdź aktualizacje',
+        checking: 'Sprawdzanie aktualizacji...',
+        checkAgain: 'Sprawdź ponownie',
+        latest: 'Masz najnowszą wersję',
+        available: 'Dostępna jest nowa wersja',
+        apply: 'Zaktualizuj',
+        downloading: 'Pobieranie aktualizacji...',
+        resetting: 'Czyszczenie pamięci podręcznej...',
+        troubleHint: 'Jeśli coś nie działa poprawnie,',
+        resetLink: 'wyczyść pamięć podręczną',
+        resetTitle: 'Czyszczenie pamięci',
+        resetYes: 'Wyczyść',
+        resetConfirm: 'Usunąć zapisane pliki aplikacji i pobrać je ponownie?',
+        errNoSw: 'Ta przeglądarka nie obsługuje trybu offline.',
+        errOffline: 'Brak połączenia z internetem.',
+        errState: 'Nie udało się odczytać stanu pamięci offline.',
+        errCheck: 'Nie udało się sprawdzić: serwer nie odpowiada.',
+        errNotReady: 'Serwer nie jest jeszcze gotowy udostępnić nowej wersji. Spróbuj za minutę.',
+        errDownload: 'Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.',
+        chunkTitle: 'Nie udało się wczytać części aplikacji',
+        chunkText: 'Zwykle pomaga aktualizacja.',
+        chunkReset: 'Zaktualizuj',
+        chunkReload: 'Odśwież',
     },
 };

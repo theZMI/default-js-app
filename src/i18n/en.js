@@ -5,6 +5,7 @@ export default {
         description: 'A JS app template (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Updates',
         home: 'Home',
         examples: 'Feature examples',
         examplesShort: 'Examples',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Version',
-        developerSite: 'Developer website',
+        madeBy: 'Made by {name}',
     },
     notFound: {
         text: 'We could not find this page',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Updating...',
+    },
+    updates: {
+        check: 'Check for updates',
+        checking: 'Checking for updates...',
+        checkAgain: 'Check again',
+        latest: 'You have the latest version',
+        available: 'A new version is available',
+        apply: 'Update',
+        downloading: 'Downloading the update...',
+        resetting: 'Clearing the cache...',
+        troubleHint: 'If something is not working right,',
+        resetLink: 'clear the cache',
+        resetTitle: 'Clear cache',
+        resetYes: 'Clear',
+        resetConfirm: 'Delete the saved app files and download them again?',
+        errNoSw: 'This browser does not support offline mode.',
+        errOffline: 'No internet connection.',
+        errState: 'Could not read the offline cache state.',
+        errCheck: 'Could not check: the server is not responding.',
+        errNotReady: 'The server is not ready to provide the new version yet. Try again in a minute.',
+        errDownload: 'Could not download the update. Check your connection and try again.',
+        chunkTitle: 'Part of the app failed to load',
+        chunkText: 'Updating usually helps.',
+        chunkReset: 'Update',
+        chunkReload: 'Reload',
     },
 };

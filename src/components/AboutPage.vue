@@ -10,8 +10,8 @@
     <p class="mt-4">
       <span class="text-secondary">{{ $t('about.version') }}:</span> {{ version }}
     </p>
-    <!-- Сайт разработчика — во внешнем браузере (support/distribution.js) -->
-    <button type="button" class="btn rounded-pill btn-min-width about-dev-link mt-3" @click="openDeveloperSite">{{ $t('about.developerSite') }}</button>
+    <!-- Сайт автора — во внешнем браузере (support/distribution.js) -->
+    <p class="about-made">{{ madeBy[0] }}<a :href="siteUrl" target="_blank" rel="noopener" @click.prevent="openDeveloperSite">theZMI</a>{{ madeBy[1] }}</p>
 
     <div v-if="showUpdateCheck" class="mt-4">
       <check-updates-page hide-version />
@@ -31,8 +31,15 @@ export default {
   data() {
     return {
       version: CURRENT_VERSION,
+      siteUrl: DEVELOPER_SITE_URL,
       showUpdateCheck: FEATURES.appUpdates,
     }
+  },
+  computed: {
+    // Имя — ссылка, поэтому строка нужна по частям: до имени и после (порядок слов зависит от языка)
+    madeBy() {
+      return this.$t('about.madeBy', {name: '|'}).split('|');
+    },
   },
   methods: {
     openDeveloperSite() {
@@ -74,16 +81,20 @@ h3 {
   opacity: 0.9;
 }
 
-// Ссылка на сайт разработчика (thezmi.pro): синие текст и рамка, прозрачный фон
-// (#app — перебить общий #app .btn, который красит текст в цвет темы)
-#app .about-dev-link {
-  color: var(--bs-primary);
-  border-color: var(--bs-primary);
-  background-color: transparent;
-  text-shadow: none;
+// «Сделано theZMI»: серый текст, само имя — цвета темы и ссылка на сайт автора (thezmi.pro)
+#app .about-made {
+  margin: 12px 0 0;
+  font-size: 17px;
+  color: rgba(var(--app-fg-rgb, 255, 255, 255), 0.6);
 
-  &:hover, &:focus-visible, &:active {
-    background-color: rgba(var(--bs-primary-rgb), 0.12);
+  a {
+    padding: 6px 2px; // удобнее попасть пальцем
+    color: var(--app-fg, #FFF);
+    text-decoration: none;
+
+    &:hover, &:focus-visible {
+      text-decoration: underline;
+    }
   }
 }
 </style>

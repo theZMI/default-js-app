@@ -1,98 +1,238 @@
-// Офлайн-кэш оболочки приложения (нужен для запуска установленной PWA без сети,
-// в первую очередь на iOS). Кэшируем только статику: HTML, JS/CSS-чанки, шрифты,
-// картинки. НЕ трогаем API (/api/), скачивание APK и медиа (audio/video, range-запросы).
+// Service worker-«контроллер» офлайн-сборки (как в zmi-music-player).
 //
-// Стратегии:
-//  - установка: кладём в кэш index.html И все файлы, на которые он ссылается
-//    (JS/CSS с хэшем в имени, иконки), а старые хэшированные чанки вычищаем;
-//  - навигация — cache-first: кэш отдаётся сразу, свежая версия подтягивается в фоне
-//    (network-first давал белый экран на медленной сети и «Safari не удалось
-//    открыть страницу» без сети);
-//  - остальная статика — cache-first: нет в кэше — идём в сеть и кладём;
-//  - нехэшированные файлы из public/ (иконки, манифест) обновляются в фоне.
+// Зачем: игра всегда запускается из своей сохранённой сборки, а не с сайта. Если на сайт
+// выложили сломанную версию, у людей продолжает работать прежняя — новая включается только
+// по кнопке «Обновить» на странице «Обновление» (src/components/UpdatesPage.vue).
 //
-// Регистрируется только в настоящем браузере в production (см. main.js).
-// Имя кэша — «<name>-<version>» из package.json: метку подставляет vite.config.mjs
-const CACHE_NAME = '__APP_CACHE_NAME__';
-// Чужие кэши на этом домене не нужны: каждое приложение живёт на своём поддомене
-const CACHE_KEEP_PREFIX = '';
+// ВАЖНО: этот файл НЕ должен меняться от сборки к сборке — иначе браузер сам обновит
+// service worker и включит его без спроса. Поэтому здесь нет ни списка файлов, ни метки
+// сборки: их приносит страница (precache.json и version.json пишет при сборке
+// scripts/offline-build.mjs). Меняется файл только при правке самой логики кэша.
+//
+// Схема:
+//  1. Страница просит «подготовить сборку» (PREPARE_BUILD): SW скачивает файлы из
+//     precache.json в кэш <APP_ID>-build-<id сборки>.
+//  2. Страница просит «включить сборку» (ACTIVATE_BUILD): SW запоминает активную сборку
+//     в IndexedDB и удаляет кэши других сборок.
+//  3. Навигация и файлы отдаются из кэша активной сборки — мгновенно и без сети.
+//  4. Первую сборку кладёт в кэш сама страница при первом запуске (ensureCurrentBuildCached),
+//     следующие — только по кнопке пользователя.
 
-const SHELL_URL = './index.html';
-const PRECACHE_URLS = ['./', SHELL_URL, './manifest.webmanifest', './favicon.ico'];
+// Своё имя у каждого приложения: на одном домене их может быть несколько
+// __APP_ID__ — имя из package.json, подставляет vite.config.mjs (swCacheName) в готовый файл
+const APP_ID = '__APP_ID__';
+const CACHE_PREFIX = APP_ID + '-build-';
+// Кэш прежнего service worker'а (до офлайн-сборок): нужен, пока новая сборка не скачана, —
+// без сети игра откроется из него; удаляется, когда включится первая сборка
+const LEGACY_CACHE_PREFIX = '__APP_ID__-';
+const META_DB = APP_ID + '-sw';
+const META_STORE = 'kv';
 
-// Хэшированные чанки сборки: только их имеет смысл вычищать при обновлении версии
-const HASHED_ASSET = /\/(js|css|assets)\/[^/]*[.-][0-9a-f]{8,}\.(js|css)$/i;
+self.addEventListener('install', () => self.skipWaiting());
 
-// Все ссылки на файлы сборки из index.html — их имена хэшированы, заранее SW их не знает.
-function assetUrlsFromHtml(html) {
-    const urls = new Set();
-    const re = /(?:src|href)="([^"]+)"/g;
-    let match;
-    while ((match = re.exec(html))) {
-        const raw = match[1];
-        if (!raw || raw.startsWith('#') || raw.startsWith('data:') || raw.startsWith('mailto:')) continue;
-        if (!/\.(js|css|woff2?|ttf|otf|png|jpe?g|svg|webp|avif|ico|json|webmanifest)$/i.test(raw)) continue;
-        try {
-            urls.add(new URL(raw, self.location.href).href);
-        } catch (e) { /* кривой URL — пропускаем */ }
-    }
-    return urls;
+self.addEventListener('activate', (event) => {
+    // Неполную активную сборку (скачалась не вся, браузер вытеснил часть кэша) забываем —
+    // страница скачает текущую заново
+    event.waitUntil((async () => {
+        const active = await activeCache().catch(() => null);
+        if (active && !(await buildIsComplete(active.cache))) {
+            await kvSet('activeBuild', null);
+            await caches.delete(buildCacheName(active.buildId));
+        }
+        await self.clients.claim();
+    })());
+});
+
+// ---- IndexedDB: какая сборка активна
+
+function openDb() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(META_DB, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(META_STORE);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
 }
 
-// Убираем из кэша старые чанки прошлых сборок: иначе кэш растёт с каждым релизом.
-async function pruneStaleAssets(cache, freshUrls) {
-    const keys = await cache.keys();
-    await Promise.all(keys.map((request) => {
-        if (freshUrls.has(request.url)) return null;
-        if (!HASHED_ASSET.test(new URL(request.url).pathname)) return null;
-        return cache.delete(request);
+function kvGet(key) {
+    return openDb().then((db) => new Promise((resolve, reject) => {
+        const request = db.transaction(META_STORE, 'readonly').objectStore(META_STORE).get(key);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     }));
 }
 
-async function precacheShell() {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.all(PRECACHE_URLS.map((url) => cache.add(new Request(url, {cache: 'reload'})).catch(() => {})));
-
-    let html = '';
-    try {
-        const response = await fetch(new Request(SHELL_URL, {cache: 'reload'}));
-        if (response.ok) html = await response.text();
-    } catch (e) {
-        return; // нет сети при установке — догрузим при первом обращении
-    }
-
-    const urls = assetUrlsFromHtml(html);
-    await Promise.all([...urls].map((url) => cache.add(new Request(url, {cache: 'reload'})).catch(() => {})));
-    await pruneStaleAssets(cache, urls);
+function kvSet(key, value) {
+    return openDb().then((db) => new Promise((resolve, reject) => {
+        const tx = db.transaction(META_STORE, 'readwrite');
+        tx.objectStore(META_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    }));
 }
 
-self.addEventListener('install', (event) => {
-    event.waitUntil(precacheShell().then(() => self.skipWaiting()));
-});
+function buildCacheName(buildId) {
+    return CACHE_PREFIX + buildId;
+}
 
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(
-                keys.filter((key) => key !== CACHE_NAME && key.startsWith(CACHE_KEEP_PREFIX))
-                    .map((key) => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
-});
+function isLegacyCache(key) {
+    return key.startsWith(LEGACY_CACHE_PREFIX) && !key.startsWith(CACHE_PREFIX);
+}
 
-function isCacheableStatic(request) {
-    const url = new URL(request.url);
-    if (url.origin !== self.location.origin) return false; // чужие домены не кэшируем
-    if (url.pathname.includes('/api/')) return false;      // динамика с сервера
-    if (url.pathname.includes('/app/get')) return false;   // скачивание APK
-    if (request.destination === 'audio' || request.destination === 'video') return false;
-    if (request.headers.has('range')) return false;        // partial-ответы класть в кэш нельзя
+async function activeCache() {
+    const buildId = await kvGet('activeBuild');
+    if (!buildId) {
+        return null;
+    }
+    return {buildId, cache: await caches.open(buildCacheName(buildId))};
+}
+
+// ---- Подготовка и включение сборки
+
+// Тот же файл из кэша прошлой сборки, если он не изменился на сервере: условный запрос
+// по ETag (ответ 304 — без тела). Обновление не перекачивает картинки, звуки и шрифты.
+async function reuseFromOldBuild(file, buildId) {
+    const url = new URL(file, self.registration.scope).href;
+    for (const key of await caches.keys()) {
+        if (!key.startsWith(CACHE_PREFIX) || key === buildCacheName(buildId)) continue;
+        const old = await (await caches.open(key)).match(url);
+        const etag = old && old.headers.get('ETag');
+        if (!etag) continue;
+        try {
+            const check = await fetch(url, {cache: 'no-store', headers: {'If-None-Match': etag}});
+            if (check.status === 304) {
+                return old;
+            }
+            if (check.ok) {
+                return check;
+            }
+        } catch (e) {
+            // нет сети — ниже обычная загрузка сообщит об ошибке
+        }
+        return null;
+    }
+    return null;
+}
+
+async function prepareBuild(buildId, files) {
+    const cache = await caches.open(buildCacheName(buildId));
+    let saved = 0;
+    await Promise.allSettled(files.map(async (file) => {
+        if (await cache.match(file)) {
+            saved += 1;
+            return;
+        }
+        let response = (await reuseFromOldBuild(file, buildId))
+            || await fetch(new Request(file, {cache: 'reload'}));
+        if (response && response.ok) {
+            // Ответ после перенаправления (сервер отдаёт /index.html через 301 на /) браузер
+            // откажется показать как страницу — кладём в кэш его чистую копию
+            if (response.redirected) {
+                response = new Response(await response.blob(), {status: response.status, statusText: response.statusText, headers: response.headers});
+            }
+            await cache.put(file, response);
+            saved += 1;
+        }
+    }));
+    return saved;
+}
+
+// Сборка пригодна, только если в кэше есть index.html и все JS/CSS, на которые он
+// ссылается. Иначе кэшированный index.html просит файлы, которых уже нет, — пустой экран.
+async function buildIsComplete(cache) {
+    const index = await cache.match('./index.html');
+    if (!index) {
+        return false;
+    }
+    const html = await index.clone().text();
+    const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)]
+        .map((m) => m[1])
+        .filter((url) => !/^(?:[a-z]+:)?\/\//i.test(url));
+    for (const asset of assets) {
+        if (!(await cache.match(new URL(asset, self.registration.scope).href))) {
+            return false;
+        }
+    }
     return true;
 }
 
-async function cachedShell(cache) {
-    return (await cache.match(SHELL_URL)) || (await cache.match('./'));
+async function activateBuild(buildId) {
+    if (!(await buildIsComplete(await caches.open(buildCacheName(buildId))))) {
+        throw new Error('сборка скачалась не полностью');
+    }
+    await kvSet('activeBuild', buildId);
+    const keep = buildCacheName(buildId);
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => (key.startsWith(CACHE_PREFIX) && key !== keep) || isLegacyCache(key))
+        .map((key) => caches.delete(key)));
+}
+
+async function clearAll() {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) || isLegacyCache(key))
+        .map((key) => caches.delete(key)));
+    await kvSet('activeBuild', null);
+}
+
+// ---- Сообщения страницы (src/helpers/swUpdate.js)
+
+self.addEventListener('message', (event) => {
+    const data = event.data || {};
+    const reply = (payload) => {
+        if (event.ports && event.ports[0]) {
+            event.ports[0].postMessage(payload);
+        } else if (event.source) {
+            event.source.postMessage(payload);
+        }
+    };
+    const handle = (work) => event.waitUntil((async () => {
+        try {
+            reply(await work());
+        } catch (e) {
+            reply({ok: false, error: String((e && e.message) || e)});
+        }
+    })());
+
+    if (data.type === 'PREPARE_BUILD') {
+        handle(async () => {
+            const total = (data.files || []).length;
+            const saved = await prepareBuild(data.buildId, data.files || []);
+            return saved < total
+                ? {ok: false, saved, total, error: `скачано ${saved} файлов из ${total}`}
+                : {ok: true, saved, total};
+        });
+    }
+    if (data.type === 'ACTIVATE_BUILD') {
+        handle(async () => {
+            await activateBuild(data.buildId);
+            return {ok: true};
+        });
+    }
+    if (data.type === 'GET_STATE') {
+        handle(async () => {
+            const activeBuild = await kvGet('activeBuild');
+            const hasIndex = activeBuild ? await buildIsComplete(await caches.open(buildCacheName(activeBuild))) : false;
+            return {ok: true, activeBuild: activeBuild || null, hasIndex};
+        });
+    }
+    if (data.type === 'CLEAR_ALL') {
+        handle(async () => {
+            await clearAll();
+            return {ok: true};
+        });
+    }
+});
+
+// ---- Отдача файлов
+
+function isCacheable(request) {
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return false; // чужие домены не трогаем
+    if (url.pathname.includes('/api/')) return false;      // динамика с сервера
+    if (url.pathname.includes('/app/get')) return false;   // скачивание APK
+    if (url.pathname.endsWith('/version.json')) return false;
+    if (url.pathname.endsWith('/precache.json')) return false;
+    return true;
 }
 
 function offlinePage() {
@@ -103,59 +243,61 @@ function offlinePage() {
     return new Response(html, {status: 503, headers: {'Content-Type': 'text/html; charset=utf-8'}});
 }
 
-// Навигация: сначала кэш (мгновенный старт), сеть — в фоне для следующего запуска.
-async function handleNavigation(event) {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cachedShell(cache);
-
-    const fresh = fetch(event.request, {cache: 'no-cache'})
-        .then((response) => {
-            if (response && response.ok) cache.put(SHELL_URL, response.clone());
-            return response;
-        })
-        .catch(() => null);
-
-    if (cached) {
-        event.waitUntil(fresh);
-        return cached;
+// Файл из кэшей прежнего service worker'а — пока не включена первая офлайн-сборка
+async function legacyMatch(request) {
+    for (const key of await caches.keys()) {
+        if (!isLegacyCache(key)) continue;
+        const cached = await (await caches.open(key)).match(request, {ignoreSearch: request.mode === 'navigate'});
+        if (cached) return cached;
     }
-    const response = await fresh;
-    return response || offlinePage();
+    return null;
 }
 
-async function cacheFirst(request, event) {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-    if (cached) {
-        // Нехэшированные файлы (иконки, манифест) обновляем в фоне; чанки с хэшем не трогаем.
-        if (!HASHED_ASSET.test(new URL(request.url).pathname)) {
-            event.waitUntil(
-                fetch(request)
-                    .then((response) => { if (response && response.ok) cache.put(request, response.clone()); })
-                    .catch(() => {})
-            );
+async function navigationResponse(request) {
+    const active = await activeCache();
+    if (active) {
+        if (await buildIsComplete(active.cache)) {
+            return active.cache.match('./index.html');
         }
-        return cached;
+        // Неполная сборка: забываем её, страница скачает текущую заново
+        await kvSet('activeBuild', null);
+        await caches.delete(buildCacheName(active.buildId));
     }
-    const response = await fetch(request);
-    // 206 и ошибки в кэш не кладём — иначе офлайн будет отдавать мусор
-    if (response.ok && response.status !== 206) {
-        cache.put(request, response.clone());
+    // Офлайн-сборки ещё нет (первый запуск или только что сменился service worker) — сайт
+    try {
+        return await fetch(request);
+    } catch (e) {
+        return (await legacyMatch(new Request('./index.html'))) || offlinePage();
     }
-    return response;
+}
+
+async function fileResponse(request) {
+    const active = await activeCache();
+    if (active) {
+        // Весь файл и на запрос части (звуки, видео): браузер принимает полный ответ 200
+        const cached = await active.cache.match(request, {ignoreVary: true});
+        if (cached) {
+            return cached;
+        }
+    }
+    try {
+        return await fetch(request);
+    } catch (e) {
+        const legacy = await legacyMatch(request);
+        if (legacy) return legacy;
+        throw e;
+    }
 }
 
 self.addEventListener('fetch', (event) => {
-    const { request } = event;
+    const {request} = event;
     if (request.method !== 'GET') return;
 
     if (request.mode === 'navigate') {
-        event.respondWith(handleNavigation(event));
+        event.respondWith(navigationResponse(request));
         return;
     }
-
-    if (isCacheableStatic(request)) {
-        event.respondWith(cacheFirst(request, event));
+    if (isCacheable(request)) {
+        event.respondWith(fileResponse(request));
     }
-    // Всё остальное (API, медиа, range-запросы) уходит в сеть напрямую.
 });

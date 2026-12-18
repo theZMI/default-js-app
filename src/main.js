@@ -22,6 +22,8 @@ import { apiQueue } from '@/libraries/offlineQueue'
 // import 'bootstrap/js/dist/modal'
 import 'bootstrap/js/dist/offcanvas'
 import '@/styles/scss/bootstrap-icons.scss'
+import { initChunkErrorGuard } from '@/helpers/chunkErrorGuard'
+import { ensureCurrentBuildCached } from '@/helpers/swUpdate'
 
 // Тема и масштаб — до монтирования, чтобы не мигала тёмная тема при светлой настройке
 initSettings()
@@ -42,6 +44,9 @@ components.forEach(v => { app.component(v.name, v) })
 initErrorReporter(app, router)
 
 app.use(store).use(router).use(i18n).mount('#app')
+
+// Не загрузилась часть приложения — панель «Обновить»/«Перезагрузить» вместо пустого экрана
+initChunkErrorGuard(router)
 
 // Офлайн-очередь: отправлять накопленные запросы при появлении сети
 if (FEATURES.offlineQueue) apiQueue.start()
@@ -80,7 +85,12 @@ if (!window.cordova && location.protocol.startsWith('http') && 'serviceWorker' i
     if (FEATURES.pwa && import.meta.env.PROD) {
         window.addEventListener('load', () => {
             // updateViaCache: 'none' — скрипт SW при проверке обновлений всегда мимо HTTP-кэша
-            navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`, {updateViaCache: 'none'});
+            navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`, {updateViaCache: 'none'})
+                // Первый запуск: кладём ЭТУ сборку в офлайн-кэш (следующие — только по кнопке
+                // на странице «Обновление», см. helpers/swUpdate.js)
+                .then(() => navigator.serviceWorker.ready)
+                .then(() => ensureCurrentBuildCached())
+                .catch(() => {});
         });
     } else {
         // Самоисцеление: снять SW, если он успел зарегистрироваться раньше (dev-сервер,

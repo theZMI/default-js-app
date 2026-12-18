@@ -72,7 +72,7 @@ export const SHOW_THANKS = true;
 export const TRANSFER_URL = 'https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79992553777&bankCode=100000000111';
 export const TRANSFER_PHONE = '+7 999 255 37 77';
 
-// Сайт разработчика — кнопка на странице «О приложении»
+// Сайт автора — ссылка «Сделано theZMI» на странице «О приложении»
 export const DEVELOPER_SITE_URL = 'https://thezmi.pro/';
 
 /**

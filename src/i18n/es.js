@@ -5,6 +5,7 @@ export default {
         description: 'Plantilla de aplicación JS (Vue 3 + Cordova)',
     },
     menu: {
+        updates: 'Actualización',
         home: 'Inicio',
         examples: 'Ejemplos de funciones',
         examplesShort: 'Ejemplos',
@@ -65,7 +66,7 @@ export default {
     },
     about: {
         version: 'Versión',
-        developerSite: 'Sitio web del desarrollador',
+        madeBy: 'Creado por {name}',
     },
     notFound: {
         text: 'No hemos encontrado esta página',
@@ -73,5 +74,30 @@ export default {
     },
     common: {
         refreshing: 'Actualizando...',
+    },
+    updates: {
+        check: 'Buscar actualizaciones',
+        checking: 'Buscando actualizaciones...',
+        checkAgain: 'Comprobar de nuevo',
+        latest: 'Tienes la última versión',
+        available: 'Hay una nueva versión',
+        apply: 'Actualizar',
+        downloading: 'Descargando la actualización...',
+        resetting: 'Borrando la caché...',
+        troubleHint: 'Si algo no funciona bien,',
+        resetLink: 'borra la caché',
+        resetTitle: 'Borrar la caché',
+        resetYes: 'Borrar',
+        resetConfirm: '¿Borrar los archivos guardados de la aplicación y descargarlos de nuevo?',
+        errNoSw: 'Este navegador no admite el modo sin conexión.',
+        errOffline: 'No hay conexión a internet.',
+        errState: 'No se pudo leer el estado de la caché sin conexión.',
+        errCheck: 'No se pudo comprobar: el servidor no responde.',
+        errNotReady: 'El servidor aún no puede ofrecer la nueva versión. Inténtalo en un minuto.',
+        errDownload: 'No se pudo descargar la actualización. Comprueba la conexión e inténtalo de nuevo.',
+        chunkTitle: 'No se pudo cargar una parte de la aplicación',
+        chunkText: 'Normalmente ayuda actualizar.',
+        chunkReset: 'Actualizar',
+        chunkReload: 'Recargar',
     },
 };
